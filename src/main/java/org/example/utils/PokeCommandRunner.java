@@ -15,6 +15,10 @@ public class PokeCommandRunner implements NativeKeyListener {
 
     private Robot robot;
 
+    private boolean autoClicking = false;
+
+    private Thread autoClickThread;
+
     private PokeChanger pokeChanger = new PokeChanger();
 
     private void initRobot(){
@@ -46,7 +50,7 @@ public class PokeCommandRunner implements NativeKeyListener {
                     List.of(KeyEvent.VK_F1, KeyEvent.VK_F2, KeyEvent.VK_F3,
                             KeyEvent.VK_F4, KeyEvent.VK_F5, KeyEvent.VK_F6,
                             KeyEvent.VK_F7, KeyEvent.VK_F8, KeyEvent.VK_F9,
-                            KeyEvent.VK_F10, KeyEvent.VK_F11, KeyEvent.VK_F12);
+                            KeyEvent.VK_F10);
             for(Integer key: keys){
                 robot.keyPress(key);
                 robot.keyRelease(key);
@@ -56,6 +60,31 @@ public class PokeCommandRunner implements NativeKeyListener {
             robot.mouseMove(1350, 345);
             robot.mousePress(InputEvent.BUTTON1_DOWN_MASK);
             robot.mouseRelease(InputEvent.BUTTON1_DOWN_MASK);
+        }
+        if (nativeEvent.getKeyCode() == NativeKeyEvent.VC_V) {
+            if(!autoClicking){
+                autoClicking = true;
+                robot.keyPress(KeyEvent.VK_F12);
+                autoClickThread = new Thread(() -> {
+                    try {
+                        while (autoClicking) {
+                            robot.mousePress(InputEvent.BUTTON1_DOWN_MASK);
+                            robot.mouseRelease(InputEvent.BUTTON1_DOWN_MASK);
+                            Thread.sleep(50);
+                        }
+                    }
+                    catch (RuntimeException | InterruptedException e) {
+                        throw new RuntimeException(e);
+                    }
+                    finally {
+                        robot.keyRelease(KeyEvent.VK_F12);
+                    }
+                });
+                autoClickThread.start();
+            }
+            else{
+                autoClicking = false;
+            }
         }
         if(nativeEvent.getKeyCode() == NativeKeyEvent.VC_DELETE){
             try{
